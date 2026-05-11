@@ -1,0 +1,5 @@
+run,gpu,setting,step,epoch,hours,outcome
+Local RTX 3060 Ti,RTX 3060 Ti 8GB,batch 1 x accum 4,1000,0.0898,11.71,local control
+Kaggle T4,T4 16GB,batch 4 x accum 4,500,0.1797,11.61,"timeout, checkpoint kept"
+Kaggle P100,P100 16GB,batch 2 x accum 4,1000,0.1797,2.23,bounded control
+Kaggle P100 B4,P100 16GB,batch 4 x accum 4,2783,1.0,10.73,final full epoch

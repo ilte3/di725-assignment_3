@@ -1,0 +1,111 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{booktabs}
+\usepackage{capt-of}
+\usepackage{cite}
+\usepackage{flushend}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!45!black]{hyperref}
+\addtolength{\topmargin}{-0.36in}
+\addtolength{\textheight}{0.72in}
+\addtolength{\oddsidemargin}{-0.10in}
+\addtolength{\evensidemargin}{-0.10in}
+\addtolength{\textwidth}{0.20in}
+\setlength{\columnsep}{0.20in}
+\setlength{\textfloatsep}{4pt plus 1pt minus 2pt}
+\setlength{\floatsep}{3pt plus 1pt minus 1pt}
+\setlength{\intextsep}{3pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{-4pt}
+
+\title{DI 725 Assignment 3\\
+QLoRA Fine-Tuning of PaliGemma on Remote Sensing Captions}
+
+\author{\IEEEauthorblockN{M. \.{I}lteri\c{s} Bozkurt}
+\vspace{-0.25em}
+\IEEEauthorblockA{Department of Cognitive Science, Graduate School of Informatics\\
+Middle East Technical University, Ankara, T\"urkiye\\
+\href{mailto:ilteris.bozkurt@metu.edu.tr}{ilteris.bozkurt@metu.edu.tr}\\
+{\footnotesize \href{https://github.com/ilte3/di725-assignment_3}{GitHub} $\cdot$ \href{https://wandb.ai/ilte-metu/di725-assignment_3/runs/2a98pkky}{W\&B (Final Run)} $\cdot$ \href{https://www.kaggle.com/code/ilte05/di725-a3-final-run-record}{Kaggle (Run Record)}}}}
+
+\begin{document}
+\maketitle
+\vspace{-1.45em}
+\small
+
+\begin{abstract}
+This notebook adapts \href{https://huggingface.co/google/paligemma-3b-pt-224}{PaliGemma 3B} to remote-sensing captioning with QLoRA. The target is `caption\_1' from the 44{,}521-image \href{https://huggingface.co/datasets/caglarmert/full_riscm}{RISC caption set}, and the comparison keeps the same 4-bit baseline decoding setup throughout. Local training on an RTX 3060 Ti fixed the prompt, adapter targets, and metric code, but reached only checkpoint 1000 in 11.71 hours. Kaggle T4 then timed out after checkpoint 500. After a P100 PyTorch/CUDA check and a batch-size change, the final P100 run completed one full epoch in 10.73 hours. METEOR improves from 0.1041 to 0.5562 on the fixed 128-image subset, and a later 512-image evaluation check gives 0.5613.
+\end{abstract}
+
+\begin{IEEEkeywords}
+vision-language models, PaliGemma, QLoRA, remote sensing, image captioning
+\end{IEEEkeywords}
+\vspace{-0.65em}
+
+\section{Setup}
+\href{https://arxiv.org/abs/2407.07726}{PaliGemma} combines a SigLIP image encoder with a Gemma language decoder and is designed as a transferable 3B vision-language model \cite{beyer2024paligemma}. The assignment dataset, \href{https://huggingface.co/datasets/caglarmert/full_riscm}{`caglarmert/full\_riscm'}, contains 44{,}521 RGB satellite images at 224$\times$224 resolution and five captions per image. I use `caption\_1' as the target so the baseline and adapted model use the same reference. The \href{https://ai.google.dev/gemma/docs/paligemma/prompt-system-instructions}{PaliGemma captioning prompt} is `caption en' followed by the required newline. Decoding is greedy with 40 new tokens.
+
+\section{Method}
+The decoder is adapted with LoRA matrices \cite{hu2021lora} while the base model is loaded with QLoRA-style 4-bit NF4 quantization, double quantization, and a paged 8-bit optimizer \cite{dettmers2023qlora}. The final adapter uses rank 8, $\alpha=16$, dropout 0.05, and targets the Gemma decoder attention and MLP projections. This leaves 9.81M trainable parameters out of 1.74B total parameters, or 0.565\%. The vision tower stays frozen. METEOR is the primary caption metric because it is less brittle than exact n-gram overlap while still giving a reproducible automatic score \cite{banerjee2005meteor}. BLEU-4 and ROUGE-L are supporting metrics.
+
+\section{Run History}
+The local branch was useful but slow: it reached step 1000, only 0.0898 epoch, in 11.71 hours. The first Kaggle full-data route used T4 and timed out, although checkpoint 500 was recoverable. P100 needed one extra check because Kaggle's default PyTorch build did not support the architecture cleanly. Reinstalling the CUDA 12.6 PyTorch wheel fixed that path. A bounded P100 run reached step 1000 in 2.23 hours, and the final batch-4 P100 run finished all 2783 optimizer steps in 10.73 hours.
+
+\section{Results}
+Figure~\ref{fig:lossmetrics} gives the compact run route and metric picture; Table~\ref{tab:metrics} gives the exact scores on a fixed seed-725 evaluation subset. Training still uses all 44{,}521 images for the final epoch. The baseline often names a broad object or scene type, while the adapter recovers the dataset's caption style: object counts, scene terms, and surrounding land use appear more consistently. Figure~\ref{fig:examples} shows five diverse qualitative images; the notebook lists each target, baseline caption, and PEFT caption.
+
+\begin{center}
+\includegraphics[width=\columnwidth]{assets/final_run_route_and_metrics.png}
+\captionof{figure}{Training route and final caption metrics. The T4 branch timed out, the bounded P100 branch checked speed, and the P100 batch-4 run completed the full epoch.}
+\label{fig:lossmetrics}
+\end{center}
+\vspace{-0.8em}
+
+\vspace{-0.3em}
+\noindent\begin{minipage}{\columnwidth}
+\centering
+\captionof{table}{Caption metrics on a fixed 128-image subset}
+\label{tab:metrics}
+{\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Model & METEOR & BLEU-4 & ROUGE-L \\
+\midrule
+Baseline PaliGemma & 0.1041 & 0.0178 & 0.1475 \\
+P100 checkpoint 1000 & 0.4250 & 0.1790 & 0.4329 \\
+P100 full epoch & \textbf{0.5562} & \textbf{0.3267} & \textbf{0.5579} \\
+\bottomrule
+\end{tabular}
+\vspace{0.15em}
+
+{\scriptsize \raggedright ${}^{\dagger}$Approx. 95\% CI: METEOR $\pm$0.048 (QLoRA), $\pm$0.014 (baseline); BLEU-4 $\pm$0.054/$\pm$0.003; ROUGE-L $\pm$0.048/$\pm$0.017. Full per-sample dispersion is in the notebook.}}
+\end{minipage}
+\vspace{-0.8em}
+
+\begin{center}
+\includegraphics[width=0.96\columnwidth]{assets/final_qualitative_strip.png}
+\captionof{figure}{Five qualitative examples from the final P100 full-epoch adapter. Full target/baseline/PEFT captions are kept in the notebook output.}
+\label{fig:examples}
+\end{center}
+\vspace{-0.4em}
+
+\section{Discussion}
+The same 32-row comparison used earlier in the notebook places the local checkpoint at 0.4994 METEOR and the bounded P100 checkpoint at 0.4609; both are far above the baseline. On the shared 128-row Kaggle subset, the full epoch moves from 0.4250 to 0.5562 METEOR, so it is the main submission result. A 512-image evaluation-only P100 check, with no retraining, gives 0.5613 METEOR against a 0.1034 baseline. Its 19.9-minute generation time projects to about 29 hours for baseline+PEFT generation over all 44{,}521 images. The notebook keeps the longer material that cannot fit here: exact run links, cached CSV outputs, checkpoint comparisons, and the full target/baseline/PEFT caption rows.
+
+\vspace{-0.4em}
+{\footnotesize
+\flushcolsend
+\begin{thebibliography}{00}
+\setlength{\itemsep}{0pt}
+\bibitem{beyer2024paligemma} L.~Beyer \emph{et al.}, ``PaliGemma: A versatile 3B VLM for transfer,'' arXiv:2407.07726, 2024, \href{https://doi.org/10.48550/arXiv.2407.07726}{doi: 10.48550/arXiv.2407.07726}.
+\bibitem{hu2021lora} E.~J. Hu \emph{et al.}, ``LoRA: Low-rank adaptation of large language models,'' arXiv:2106.09685, 2021, \href{https://doi.org/10.48550/arXiv.2106.09685}{doi: 10.48550/arXiv.2106.09685}.
+\bibitem{dettmers2023qlora} T.~Dettmers, A.~Pagnoni, A.~Holtzman, and L.~Zettlemoyer, ``QLoRA: Efficient finetuning of quantized LLMs,'' in \emph{Advances in Neural Information Processing Systems}, vol.~36, 2023, \href{https://proceedings.neurips.cc/paper_files/paper/2023/hash/1feb87871436031bdc0f2beaa62a049b-Abstract-Conference.html}{NeurIPS page}.
+\bibitem{banerjee2005meteor} S.~Banerjee and A.~Lavie, ``METEOR: An automatic metric for MT evaluation,'' in \emph{Proc. ACL Workshop on Intrinsic and Extrinsic Evaluation Measures}, 2005, pp.~65--72, \href{https://aclanthology.org/W05-0909/}{ACL Anthology}.
+\end{thebibliography}
+}
+
+\end{document}

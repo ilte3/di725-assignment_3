@@ -1,0 +1,6 @@
+row_index,target_caption,baseline_caption,peft_caption,qualitative_example,metric_example,scene_note
+546,The church with an octagon dome and the rest of the church has some orange sloping roofs .,aerial view of the building,The church with a circular pointed tower and the rest of the church has some orange sloping roofs .,True,True,church
+1176,The ground track field with a gridiron is next to lots of houses arranged neatly and a lawn is next to the ground track field .,this is a picture of the high school .,The ground track field is surrounded by lots of houses arranged neatly .,True,True,track/residential
+2458,Several large pieces of sea ice and a lot of small pieces of sea ice gather together .,a chunk of ice off the coast .,A lot of sea ice of different sizes and thickness gathers together .,True,True,sea ice
+2849,The storage tanks here are half white and half black .,the world 's largest nuclear power plant is located .,There are two rows of storage tanks .,True,True,storage tanks
+3343,Two adjacent baseball diamonds next to some roads and some buildings beside .,search engine website shows all .,Two baseball diamonds surrounded by some trees and a residential area beside .,True,True,baseball diamonds

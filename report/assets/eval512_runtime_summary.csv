@@ -1,0 +1,6 @@
+item,value
+eval_examples,512
+baseline_generation_minutes,7.24
+peft_generation_minutes,12.65
+total_generation_minutes,19.89
+projected_full_dataset_generation_hours,28.83
