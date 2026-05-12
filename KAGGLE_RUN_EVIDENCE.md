@@ -1,10 +1,10 @@
-# Kaggle Private Run Evidence
+# Kaggle Run Evidence
 
-This note records the final Kaggle training run without exposing the private Kaggle notebook source. The source notebook is kept private because the long-running training route used private Hugging Face and W&B credentials. The private kernel or sanitized run record can be made visible to the TA or instructor if they ask for it.
+This note records the final Kaggle training run without exposing the private full-training notebook source. The public submission links are the GitHub repository, the W&B run, and the sanitized Kaggle run record. The original full-training Kaggle kernel stays private because that long-running route used private Hugging Face and W&B credentials.
 
 Checked locally on `2026-05-11 23:49:35 +03:00`.
 
-## Kaggle CLI Status
+## Kaggle CLI Status for Full Training Kernel
 
 ```text
 kaggle kernels status ilte05/di725-a3-p100-risc-qlora-full-epoch-b4
@@ -40,7 +40,7 @@ These rows come from the pulled Kaggle output file `training_summary.csv`, not f
 
 ## Final Metric Output
 
-The same private run produced the fixed 128-image metric table used in the report.
+The same full training run produced the fixed 128-image metric table used in the report.
 
 | Model | Target | Eval Examples | METEOR | BLEU-4 | ROUGE-L |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -49,7 +49,8 @@ The same private run produced the fixed 128-image metric table used in the repor
 
 ## Public/Private Handling
 
-- The full training kernel stays private.
-- The sanitized run-record notebook `ilte05/di725-a3-final-run-record` is also private for now.
-- Neither private notebook is included in the submission zip.
+- The GitHub repository, W&B run, and sanitized Kaggle run record are the public submission links.
+- The original full-training kernel stays private.
+- The sanitized run-record notebook is included as the public Kaggle record.
+- The private full-training notebook is not included in the submission zip.
 - This note contains only status, sanitized metadata, and output summaries.

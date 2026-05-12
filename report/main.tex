@@ -19,7 +19,7 @@
 \setlength{\floatsep}{3pt plus 1pt minus 1pt}
 \setlength{\intextsep}{3pt plus 1pt minus 1pt}
 \setlength{\abovecaptionskip}{2pt}
-\setlength{\belowcaptionskip}{-4pt}
+\setlength{\belowcaptionskip}{0pt}
 
 \title{DI 725 Assignment 3\\
 QLoRA Fine-Tuning of PaliGemma on Remote Sensing Captions}
@@ -64,7 +64,6 @@ Figure~\ref{fig:lossmetrics} gives the compact run route and metric picture; Tab
 \end{center}
 \vspace{-0.8em}
 
-\vspace{-0.3em}
 \noindent\begin{minipage}{\columnwidth}
 \centering
 \captionof{table}{Caption metrics on a fixed 128-image subset}
@@ -80,11 +79,12 @@ P100 checkpoint 1000 & 0.4250 & 0.1790 & 0.4329 \\
 P100 full epoch & \textbf{0.5562} & \textbf{0.3267} & \textbf{0.5579} \\
 \bottomrule
 \end{tabular}
-\vspace{0.15em}
+\par\vspace{0.25em}
 
-{\scriptsize \raggedright ${}^{\dagger}$Approx. 95\% CI: METEOR $\pm$0.048 (QLoRA), $\pm$0.014 (baseline); BLEU-4 $\pm$0.054/$\pm$0.003; ROUGE-L $\pm$0.048/$\pm$0.017. Full per-sample dispersion is in the notebook.}}
+{\parbox{0.98\columnwidth}{\raggedright ${}^{\dagger}$Approx. 95\% CI: METEOR $\pm$0.048 (QLoRA), $\pm$0.014 (baseline); BLEU-4 $\pm$0.054/$\pm$0.003; ROUGE-L $\pm$0.048/$\pm$0.017. Full per-sample dispersion is in the notebook.\par}}
+}
 \end{minipage}
-\vspace{-0.8em}
+\vspace{-0.45em}
 
 \begin{center}
 \includegraphics[width=0.96\columnwidth]{assets/final_qualitative_strip.png}

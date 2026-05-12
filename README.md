@@ -7,12 +7,12 @@ This repository contains my work for DI 725 Assignment 3 on QLoRA fine-tuning of
 - W&B: https://wandb.ai/ilte-metu/di725-assignment_3
 - Kaggle run record: https://www.kaggle.com/code/ilte05/di725-a3-final-run-record
 
-The original full-epoch Kaggle training kernel is kept private because long-running training notebooks depend on private Hugging Face/W&B credentials. The sanitized Kaggle run record is private for now and can be made visible to the TA or instructor if they ask for it.
+The GitHub repository, W&B run, and sanitized Kaggle run record are the public submission links. The original full-epoch Kaggle training kernel is kept private because long-running training notebooks depend on private Hugging Face/W&B credentials.
 
 ## Main Files
 - `di725-assignment_3.ipynb`: main executed notebook
 - `di725-assignment_3-report.pdf`: compiled IEEE-format report
-- `KAGGLE_PRIVATE_RUN_EVIDENCE.md`: sanitized evidence for the private final Kaggle run
+- `KAGGLE_RUN_EVIDENCE.md`: sanitized evidence for the final Kaggle run
 - `report/`: report source, references, figures, and compact CSV summaries
 - `requirements.txt`: pinned package list used for the final notebook workflow
 - `LOCAL_WORK_INDEX.md`: notes on tracked files and local-only generated artifacts
